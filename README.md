@@ -1,96 +1,132 @@
-# LinkedIn AI Auto Job Applier 🤖
+# LinkedIn Auto Job Applier & Career Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/downloads/)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2.svg)](https://discord.gg/fFp7uUzWCY)
-[![Sponsor](https://img.shields.io/badge/Sponsor-GodsScion-EA4AAA.svg)](https://github.com/sponsors/GodsScion)
 
-A free, open-source tool that automates job applications on LinkedIn. It runs entirely on
-your own computer, using your own LinkedIn account. It finds jobs relevant to you, fills in
-the application questions — optionally with AI help — and applies using the resume you
-provide. Can apply to 100+ jobs in under an hour.
+An automated job application and career intelligence assistant for **LinkedIn** built to run locally on your machine using your own Chrome profile. It searches targeted roles across locations, automates multi-step **Easy Apply** applications with screening-question resolution, tracks external career portal jobs, builds a local DuckDB recruiter CRM, and generates a standalone career analytics dashboard.
 
-Nothing is uploaded anywhere: your details stay in local files, and the control panel is
-reachable only from your own machine.
+> **Privacy First:** Everything runs locally. Your personal config (`config.json`), resume PDF, logs, and CSV/DuckDB history are git-ignored and never leave your machine.
 
-## 📽️ See it in Action
+---
 
-[![Auto Job Applier demo video](https://github.com/GodsScion/Auto_job_applier_linkedIn/assets/100998531/429f7753-ebb0-499b-bc5e-5b4ee28c4f69)](https://youtu.be/gMbB1fWZDHw)
+## Key Capabilities
 
-Click the image above to watch the demo, or use this link: https://youtu.be/gMbB1fWZDHw
+1. **Multi-Stage Easy Apply Automation (`--mode apply`)**
+   - Searches your target roles and locations in stages (Primary Hubs → Secondary Hubs → Broad Region → Extended Freshness → Remote).
+   - Filters titles with configurable `title_mandatory_words`, `title_bad_words`, and experience bounds (`min_experience`, `max_experience`, `max_experience_stretch`).
+   - Automatically fills multi-step Easy Apply forms (text/numeric inputs, radio buttons, dropdowns, date pickers, and validation self-correction).
+   - Logs applications to `applied_jobs.csv` and tracks failed/stalled modals in `failed_jobs.csv` with an automatic 7-day cooldown.
 
-## 🚀 Quick start
+2. **Portable Resume Auto-Detection**
+   - Drop your `.pdf` resume into the project root or a `resumes/` folder.
+   - `resume_resolver.py` auto-detects it even if `personals.default_resume_path` in `config.json` is left blank.
 
-New here, or not comfortable editing code? Use the built-in control panel. You set
-everything up in your web browser and run the tool with a button — no editing Python files,
-no terminal commands.
+3. **External Job Tracker (`external_jobs.csv`)**
+   - When a matching job requires applying on an external ATS/company portal instead of Easy Apply, it extracts the external link, scores priority by company tier + skills + location, and saves it to `external_jobs.csv`.
 
-1. **Install Python once.** Get it from https://www.python.org/downloads/ (on Windows, tick
-   **"Add Python to PATH"** during install). You also need
-   [Google Chrome](https://www.google.com/chrome).
-2. **Download this project** (green "Code" button → "Download ZIP", then unzip; or clone it).
-3. **Double-click the launcher for your system:**
-    - **macOS:** `start.command`
-    - **Windows:** `start.bat`
-    - **Linux:** `start.sh` (run `./start.sh` in a terminal)
+4. **Recruiter Lead Miner & Network CRM (`--mode lead-miner`, `--mode crm-stats`)**
+   - Extracts hiring posts with recruiter contact details (emails/ATS links) and stores discovered hirers in embedded DuckDB (`network_crm.duckdb`).
+   - Supports optional post engagement (`--mode engage-posts`), AI-assisted technical comments (`--mode tech-comment --preview` / `--live`), and stale invitation cleanup (`--mode withdraw-invites`).
 
-    The first run sets things up automatically (it may take a minute). After that it's quick.
-4. Your browser opens the **control panel** automatically (the exact address, e.g.
-   `http://127.0.0.1:5000`, is shown in the launcher window). Fill in the tabs —
-   **Account, Profile, Search, Filters, Run settings** — and click **Save**.
-5. Go to the **Run** tab and click **Start**. A Chrome window opens and begins applying —
-   keep it in the foreground. You can watch progress in the log and click **Stop** any time.
+5. **Career & Skills Intelligence Dashboard (`--mode insights`, `--mode dashboard`)**
+   - Builds a zero-dependency interactive HTML dashboard (`insights.html`) powered by DuckDB (`analytics_db.py`, `insights_generator.py`).
+   - Supports CLI querying via `python query_insights.py --summary`, `--skills`, `--compare`, or `--sql`.
 
-Your settings are saved locally in `user_config.json`. If you prefer the classic setup,
-editing `config/*.py` by hand still works exactly as before — see
-[Installation](docs/install.md) and [Configuration](docs/configuration.md).
+6. **Persistent Chrome Profile & Safety Guardrails**
+   - Stores your browser session in `~/.auto-job-apply-profile`. Sign in manually once and stay logged in across runs.
+   - Includes single-instance locking (`.bot.lock`), dry-run simulation (`"dry_run": true` in `config.json`), and daily caps.
 
-> **Tip for your first run:** set `stop_before_submit = True` in `config/settings.py` to have
-> the tool fill in every application and stop at the Review step without submitting, so you
-> can see what it would say before you trust it.
-> [More on dry runs](docs/config-settings.md#dry-runs-stop_before_submit).
+---
 
-## 📚 Documentation
+## Prerequisites
 
-Full documentation lives in **[`docs/`](docs/README.md)**.
+- **OS:** Linux or macOS (WSL works on Windows)
+- **Python:** 3.10+ (`python3-venv` installed)
+- **Browser:** Google Chrome
 
-| | |
+---
+
+## Quick Start (3 Steps)
+
+### 1. Clone & Add Your Resume
+```bash
+git clone <your-repo-url>
+cd Auto_job_applier_linkedIn
+cp /path/to/your_resume.pdf ./My_Resume.pdf
+```
+
+### 2. Run the Launcher (First-Time Setup Wizard)
+```bash
+./start.sh
+```
+On your first run, `./start.sh`:
+1. Creates `.venv` and installs dependencies from `requirements.txt`.
+2. Launches the interactive setup wizard (`setup_wizard.py`) to generate your personal `config.json` from `config.example.json`.
+
+Or copy and edit manually if you prefer:
+```bash
+cp config.example.json config.json
+```
+
+### 3. Sign In Once & Run
+On the first browser launch, sign in to LinkedIn inside the Chrome window that opens. Your session stays cached in `~/.auto-job-apply-profile` for future runs.
+
+> **Tip — Test safely first:** Set `"dry_run": true` under `"settings"` in `config.json` (or run `./start.sh apply --max-apps 2`) to walk through Easy Apply forms without actually submitting.
+
+---
+
+## Common Usage
+
+```bash
+# Interactive menu
+./start.sh
+
+# Auto-apply to Easy Apply jobs
+./start.sh apply
+
+# Auto-apply headlessly with a custom cap
+./start.sh apply --headless --max-apps 10
+
+# Like hiring posts / mine recruiter leads
+./start.sh engage-posts
+./start.sh lead-miner
+
+# Preview AI tech comments safely (no posting)
+./start.sh tech-comment --preview
+
+# View CRM stats or Career Insights dashboard (no browser needed)
+./start.sh crm-stats
+./start.sh insights
+./start.sh dashboard
+```
+
+---
+
+## Configuration (`config.json`)
+
+| Section | Purpose |
 |---|---|
-| [Installation](docs/install.md) | Python, Chrome, packages, the Chrome driver, running the bot and the control panel |
-| [Configuration](docs/configuration.md) | How configuration works and the order to do it in |
-| → [`personals.py`](docs/config-personals.md) | Your name, phone, address, equal-opportunity answers |
-| → [`questions.py`](docs/config-questions.md) | Easy Apply answers: experience, work authorization, salary, notice period, resume |
-| → [`search.py`](docs/config-search.md) | Search terms, LinkedIn filters, skip rules, visa-sponsorship filtering |
-| → [`secrets.py`](docs/config-secrets.md) | LinkedIn login and the optional AI setup |
-| → [`settings.py`](docs/config-settings.md) | How the bot runs: click gap, background mode, safe mode, dry runs |
-| [Contributing](CONTRIBUTING.md) | Code guidelines, where to send PRs, running the tests |
-| [Support and community](docs/support.md) | Discord, GitHub Discussions, socials, sponsoring |
-| [Disclaimer, Terms and License](docs/legal.md) | Read this before you use the tool |
+| `personals` | Name, email, phone, city/country, YOE, notice period, CTC, education, resume path |
+| `search` | `search_terms`, `locations`, `fallback_locations`, `title_mandatory_words`, `title_bad_words`, daily quota |
+| `skills_experience` | Skill-to-years mapping used to answer screening questions |
+| `settings` | `chrome_profile_dir`, `headless`, `dry_run`, pause intervals |
+| `external_jobs` | Tier 1 / Tier 2 company lists and priority skills for external ATS scoring |
+| `engagement` / `tech_engagement` / `recruiter_lead_miner` | Queries, caps, and preview flags for optional networking modes |
 
-Version history and release notes are on the
-[Releases page](https://github.com/GodsScion/Auto_job_applier_linkedIn/releases).
+See [`config.example.json`](config.example.json) for the full schema and defaults.
 
-## 🙌 Community and socials
+---
 
-- **Discord server**: https://discord.gg/fFp7uUzWCY — the fastest place to get help
-- **GitHub Discussions**: https://github.com/GodsScion/Auto_job_applier_linkedIn/discussions
-- **LinkedIn**: https://www.linkedin.com/in/saivigneshgolla/
-- **X/Twitter**: https://x.com/saivigneshgolla
-- **Email**: saivigneshgolla@outlook.com
+## Running Tests
 
-If this tool helped you, please share it with your peers, or
-[sponsor the project](https://github.com/sponsors/GodsScion). It is built by one independent
-developer.
+```bash
+.venv/bin/python -m pytest
+```
 
-## 📜 Disclaimer
+---
 
-**This tool runs on your own computer and acts through your own accounts. It is provided
-free and open source, with no warranty of any kind. You are responsible for how you use it,
-including making sure your use complies with the terms of any website or service you use it
-with.** See [Disclaimer, Terms and Conditions](docs/legal.md).
+## Disclaimer & License
 
-## ⚖️ License
+**Disclaimer:** This tool runs locally on your machine using your own LinkedIn account and is provided as-is with no warranty. You are responsible for configuring sensible rate limits and complying with LinkedIn's terms of service.
 
-Copyright (c) 2024-2026 Sai Vignesh Golla. Licensed under the **MIT License** — see
-[`LICENSE`](LICENSE). Releases before August 2026 were AGPL-3.0; see [`NOTICE`](NOTICE) for
-the relicensing history.
+Licensed under the **MIT License** — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for attribution and relicensing history (originally forked from [GodsScion/Auto_job_applier_linkedIn](https://github.com/GodsScion/Auto_job_applier_linkedIn)).
