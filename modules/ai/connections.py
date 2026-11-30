@@ -42,7 +42,7 @@ from modules.ai.prompts import extract_skills_prompt, ai_answer_prompt
 
 try:
     from pyautogui import confirm
-except Exception:  # pyautogui may be unavailable in headless environments
+except BaseException:  # pyautogui may be unavailable in headless environments, or mouseinfo triggers SystemExit without Tkinter
     confirm = None
 
 

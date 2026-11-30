@@ -85,8 +85,13 @@ def createChromeSession(isRetry: bool = False):
     elif profile_dir and not safe_mode:
         options.add_argument(f"--user-data-dir={profile_dir}")
     else:
-        print_lg("Logging in with a guest profile, Web history will not be saved!")
-        options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+        bot_profile = get_default_temp_profile()
+        lock_file = os.path.join(bot_profile, "SingletonLock")
+        if os.path.exists(lock_file) or os.path.islink(lock_file):
+            try: os.unlink(lock_file)
+            except Exception: pass
+        print_lg(f"Launching Chrome with dedicated bot profile: {bot_profile}")
+        options.add_argument(f"--user-data-dir={bot_profile}")
     if auto_manage_driver:
         print_lg("Setting up the matching Chrome driver... This may take some time (this happens each run when auto_manage_driver is enabled).")
         driver_path = get_managed_driver_path()
@@ -111,9 +116,11 @@ except Exception as e:
     msg = 'Seems like Google Chrome is out dated. Update browser and try again! \n\n\nIf issue persists, try Safe Mode. Set, safe_mode = True in config.py \n\nPlease check GitHub discussions/support for solutions https://github.com/GodsScion/Auto_job_applier_linkedIn \n                                   OR \nReach out in discord ( https://discord.gg/fFp7uUzWCY )'
     if isinstance(e,TimeoutError): msg = "Couldn't download Chrome-driver. Set auto_manage_driver = False in config!"
     logger.error(msg)
-    critical_error_log("In Opening Chrome", e)
-    from pyautogui import alert
-    alert(msg, "Error in opening chrome")
+    try:
+        from pyautogui import alert
+        alert(msg, "Error in opening chrome")
+    except BaseException:
+        pass
     try: driver.quit()
     except NameError: exit()
     

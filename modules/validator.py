@@ -112,7 +112,12 @@ def validate_search() -> None | ValueError | TypeError:
     __validation_file_path = "config/search.py"
 
     check_list(search_terms, "search_terms", min_length=1)
-    check_string(search_location, "search_location")
+    if isinstance(search_location, list):
+        check_list(search_location, "search_location")
+    else:
+        check_string(search_location, "search_location")
+    if "search_locations" in globals() and search_locations:
+        check_list(search_locations, "search_locations")
     check_int(switch_number, "switch_number", 1)
     check_boolean(randomize_search_order, "randomize_search_order")
 
@@ -143,6 +148,8 @@ def validate_search() -> None | ValueError | TypeError:
     check_list(about_company_bad_words, "about_company_bad_words")
     check_list(about_company_good_words, "about_company_good_words")
     check_list(bad_words, "bad_words")
+    if "title_bad_words" in globals() and title_bad_words:
+        check_list(title_bad_words, "title_bad_words")
     check_boolean(security_clearance, "security_clearance")
     check_boolean(did_masters, "did_masters")
     check_int(current_experience, "current_experience", -1)

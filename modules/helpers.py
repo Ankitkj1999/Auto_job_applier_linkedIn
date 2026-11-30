@@ -276,21 +276,19 @@ def human_type(target, text: str) -> None:
         if randint(1,40) == 1: buffer(1)
 
 
-def manual_login_retry(is_logged_in: callable, limit: int = 2) -> None:
+def manual_login_retry(is_logged_in: callable, limit: int = 120) -> None:
     '''
     Function to ask and validate manual login
     '''
-    count = 0
-    while not is_logged_in():
-        from pyautogui import alert
-        print_lg("Seems like you're not logged in!")
-        button = "Confirm Login"
-        message = 'After you successfully Log In, please click "{}" button below.'.format(button)
-        if count > limit:
-            button = "Skip Confirmation"
-            message = 'If you\'re seeing this message even after you logged in, Click "{}". Seems like auto login confirmation failed!'.format(button)
-        count += 1
-        if alert(message, "Login Required", button) and count > limit: return
+    print_lg("Waiting for login / security verification in the browser window (up to 2 minutes)...")
+    for sec in range(limit):
+        if is_logged_in():
+            print_lg("Login detected successfully!")
+            return
+        sleep(1)
+        if sec > 0 and sec % 15 == 0:
+            print_lg(f"Still waiting for login... ({limit - sec} seconds remaining). Please complete the login or security check in the Chrome window.")
+    print_lg("Login wait timeout reached.")
 
 
 

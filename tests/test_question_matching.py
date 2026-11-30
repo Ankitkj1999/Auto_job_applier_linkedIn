@@ -53,6 +53,8 @@ def pinned_config(bot, monkeypatch):
     monkeypatch.setattr(bot, "legally_authorized", "Yes")
     monkeypatch.setattr(bot, "us_citizenship", CITIZENSHIP)
     monkeypatch.setattr(bot, "state", STATE)
+    monkeypatch.setattr(bot, "skills_experience", {})
+    monkeypatch.setattr(bot, "answer_unmatched_skills_zero", False)
 
 
 class FakeElement:
@@ -616,3 +618,83 @@ def test_an_unrecognised_dropdown_question_is_left_unanswered(bot, monkeypatch):
     assert select.selected == "Select an option"
     assert bot.unanswered_questions
     assert {answer for _, answer, kind, _ in questions_list if kind == "select"} == {"Select an option"}
+
+
+def test_skill_specific_experience_is_answered_from_skills_config(bot, monkeypatch):
+    monkeypatch.setattr(bot, "skills_experience", {"python": "3", "aws": "3", "spark": "2"})
+    modal, field = text_question(bot, monkeypatch, "How many years of work experience do you have with Python?")
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert field.value == "3"
+    assert not bot.unanswered_questions
+
+
+def test_unmatched_skill_answered_with_zero_when_configured(bot, monkeypatch):
+    monkeypatch.setattr(bot, "skills_experience", {"python": "3"})
+    monkeypatch.setattr(bot, "answer_unmatched_skills_zero", True)
+    modal, field = text_question(bot, monkeypatch, "How many years of experience do you have with Kubernetes?")
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert field.value == "0"
+    assert not bot.unanswered_questions
+
+
+def test_yes_no_qualification_dropdown_is_answered_yes(bot, monkeypatch):
+    modal, select = dropdown(bot, monkeypatch, "Do you have experience in data modelling?",
+                             ["Select an option", "Yes", "No"])
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert select.picked == "Yes"
+    assert not bot.unanswered_questions
+
+
+def test_office_comfort_dropdown_is_answered_yes(bot, monkeypatch):
+    modal, select = dropdown(bot, monkeypatch, "Are you comfortable working 5 days a week from office?",
+                             ["Select an option", "Yes", "No"])
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert select.picked == "Yes"
+    assert not bot.unanswered_questions
+
+
+def test_notice_period_dropdown_is_matched(bot, monkeypatch):
+    modal, select = dropdown(bot, monkeypatch, "What is your notice period?",
+                             ["Select an option", "Immediate", "15 days", "30 days", "60 days", "90 days"])
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert select.picked == "30 days"
+    assert not bot.unanswered_questions
+
+
+def test_education_dropdown_is_matched(bot, monkeypatch):
+    modal, select = dropdown(bot, monkeypatch, "Highest level of education completed?",
+                             ["Select an option", "High School", "Bachelor's Degree", "Master's Degree"])
+
+    bot.answer_questions(modal, set(), "Remote")
+
+    assert select.picked == "Bachelor's Degree"
+    assert not bot.unanswered_questions
+
+
+def test_college_and_degree_text_questions_are_answered(bot, monkeypatch):
+    monkeypatch.setattr(bot, "college_name", "Lovely Professional University")
+    monkeypatch.setattr(bot, "degree_name", "B.Tech in Computer Science and Engineering")
+    monkeypatch.setattr(bot, "graduation_year", "2023")
+
+    modal1, f1 = text_question(bot, monkeypatch, "What is your college or university name?")
+    bot.answer_questions(modal1, set(), "Remote")
+    assert f1.value == "Lovely Professional University"
+
+    modal2, f2 = text_question(bot, monkeypatch, "What is your degree / qualification?")
+    bot.answer_questions(modal2, set(), "Remote")
+    assert f2.value == "B.Tech in Computer Science and Engineering"
+
+    modal3, f3 = text_question(bot, monkeypatch, "Year of graduation / passing year?")
+    bot.answer_questions(modal3, set(), "Remote")
+    assert f3.value == "2023"
+

@@ -1,0 +1,273 @@
+{
+  "personals": {
+    "first_name": "Your",
+    "last_name": "Name",
+    "full_name": "Your Full Name",
+    "email": "your.email@example.com",
+    "phone": "9876543210",
+    "current_city": "Bengaluru",
+    "street": "123 Example Street",
+    "state": "Karnataka",
+    "zipcode": "560001",
+    "current_country": "India",
+    "country_code": "+91",
+    "current_company": "Your Current Company",
+    "current_designation": "Software Engineer",
+    "headline": "Software Engineer | Python | SQL | Cloud | Scalable Systems",
+    "profile_summary": "Results-driven engineer with 3+ years of experience building reliable backend services, data pipelines, and cloud-native applications.",
+    "total_experience_years": 3.0,
+    "notice_period_days": 30,
+    "notice_period_months": "1 Month",
+    "serving_notice": false,
+    "current_ctc_lpa": 12,
+    "expected_ctc_lpa": 16,
+    "pan_card_number": "",
+    "dob": "01/01/1998",
+    "linkedIn": "https://www.linkedin.com/in/your-profile/",
+    "website": "https://github.com/your-username",
+    "default_resume_path": "",
+    "class_10_year": "2016",
+    "class_12_year": "2018",
+    "graduation_year": "2022",
+    "graduation_years": "2018 - 2022",
+    "degree_name": "B.Tech in Computer Science and Engineering",
+    "highest_qualification": "B.Tech",
+    "education_stream": "Computer Science and Engineering",
+    "college_name": "Your University Name",
+    "preferred_interview_time": "2:00 PM",
+    "us_citizenship": "Other",
+    "require_visa": "No",
+    "legally_authorized": "Yes",
+    "authorized_in_foreign": "No",
+    "disability_status": "No",
+    "veteran_status": "No",
+    "gender": "Decline",
+    "ethnicity": "Decline",
+    "worked_companies": [
+      "Your Current Company",
+      "Your Previous Company"
+    ]
+  },
+  "search": {
+    "search_terms": [
+      "Software Engineer",
+      "Backend Developer",
+      "Python Developer",
+      "Data Engineer"
+    ],
+    "locations": [
+      "Bengaluru, Karnataka, India",
+      "Hyderabad, Telangana, India"
+    ],
+    "fallback_locations": [
+      "Pune, Maharashtra, India",
+      "Delhi, India",
+      "India"
+    ],
+    "global_remote_locations": [
+      "India"
+    ],
+    "enable_global_remote_stage": true,
+    "global_remote_freshness_days": 1,
+    "global_remote_pages_per_keyword": 4,
+    "easy_apply_only": true,
+    "sort_by_date": true,
+    "freshness_days": 7,
+    "extended_freshness_days": 14,
+    "experience_levels": [
+      3,
+      4
+    ],
+    "min_experience": 1,
+    "max_experience": 5,
+    "max_experience_stretch": 1.5,
+    "max_applications_per_run": 30,
+    "auto_connect_job_hirer": true,
+    "max_hirer_connects_per_run": 5,
+    "max_pages_per_keyword": 3,
+    "pan_india_pages_per_keyword": 5,
+    "extended_freshness_pages": 3,
+    "title_mandatory_words": [
+      "software engineer",
+      "software developer",
+      "backend",
+      "python",
+      "data engineer",
+      "developer",
+      "engineer"
+    ],
+    "title_bad_words": [
+      "Intern",
+      "Internship",
+      "Trainee",
+      "Sales",
+      "Marketing",
+      "Business Development",
+      "Recruiter",
+      "HR",
+      "Director",
+      "Vice President",
+      "VP",
+      "Manual Tester",
+      "Graphic Designer"
+    ]
+  },
+  "skills_experience": {
+    "python": 3,
+    "sql": 3,
+    "git": 3,
+    "linux": 3,
+    "docker": 2,
+    "aws": 2,
+    "rest api": 3
+  },
+  "engagement": {
+    "post_search_queries": [
+      "\"we are hiring\" \"software engineer\"",
+      "\"hiring\" \"python developer\"",
+      "\"hiring\" \"data engineer\"",
+      "\"looking for\" \"backend developer\""
+    ],
+    "max_likes_per_run": 50,
+    "max_pages_per_query": 4,
+    "pause_min_sec": 1.5,
+    "pause_max_sec": 3.5,
+    "freshness": "past-24h",
+    "extract_hot_leads": true,
+    "reaction_diversity": true
+  },
+  "tech_engagement": {
+    "enabled": false,
+    "max_comments_per_run": 3,
+    "daily_comment_limit": 5,
+    "preview_mode": true,
+    "freshness": "past-week",
+    "sort_by": "relevance",
+    "min_reactions": 10,
+    "max_reactions": 1000,
+    "min_comments": 1,
+    "max_comments_on_post": 80,
+    "search_queries": [
+      "\"Python\" \"performance\"",
+      "\"PostgreSQL\" \"query optimization\"",
+      "\"system design\" \"architecture\"",
+      "\"cloud architecture\" \"reliability\""
+    ]
+  },
+  "recruiter_lead_miner": {
+    "enabled": true,
+    "auto_connect": false,
+    "max_connects_per_run": 10,
+    "max_leads_per_run": 10,
+    "max_pages_per_query": 2,
+    "freshness": "past-month",
+    "sort_by": "date_posted",
+    "search_queries": [
+      "\"hiring\" \"software engineer\" (\"share cv\" OR \"send resume\" OR \"email\")",
+      "\"hiring\" \"python developer\" (\"share resume\" OR \"email\")",
+      "\"hiring\" \"data engineer\" (\"share cv\" OR \"send resume\" OR \"email\")"
+    ]
+  },
+  "profile_visitor": {
+    "enabled": false,
+    "max_visits_per_run": 8,
+    "profile_views_per_day": 8,
+    "like_recent_post": true,
+    "pause_min_sec": 18.0,
+    "pause_max_sec": 35.0,
+    "max_pages_per_query": 1,
+    "target_companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "atlassian",
+      "stripe"
+    ],
+    "company_recruiter_keywords": [
+      "Talent Acquisition",
+      "Technical Recruiter",
+      "Recruiter",
+      "Talent Partner"
+    ],
+    "content_hiring_queries": [
+      "\"we are hiring\" \"software engineer\"",
+      "\"hiring\" \"data engineer\""
+    ],
+    "search_queries": [
+      "Technical Recruiter Software Engineering",
+      "Talent Acquisition Engineering"
+    ],
+    "revisit_after_days": 18,
+    "min_fresh_profiles_before_revisit": 250,
+    "enable_peer_discovery": false
+  },
+  "network_growth": {
+    "target_university_urls": [],
+    "target_keywords": [
+      "Engineering Manager Software Engineering",
+      "Technical Recruiter Software Engineering"
+    ],
+    "target_content_queries": [
+      "\"Engineering Manager\" \"hiring\""
+    ],
+    "revisit_after_days": 18,
+    "min_fresh_profiles_before_revisit": 500,
+    "max_profiles_per_run": 50,
+    "max_pages_per_query": 3,
+    "like_recent_post": true,
+    "pause_min_sec": 1.5,
+    "pause_max_sec": 3.0
+  },
+  "settings": {
+    "chrome_profile_dir": "~/.auto-job-apply-profile",
+    "headless": false,
+    "pause_between_applications_min_sec": 4.0,
+    "pause_between_applications_max_sec": 8.0,
+    "dry_run": false
+  },
+  "external_jobs": {
+    "enabled": true,
+    "output_file": "external_jobs.csv",
+    "tier_1_companies": [
+      "google",
+      "amazon",
+      "microsoft",
+      "apple",
+      "meta",
+      "adobe",
+      "salesforce",
+      "oracle",
+      "atlassian",
+      "uber",
+      "stripe",
+      "netflix",
+      "snowflake",
+      "databricks"
+    ],
+    "tier_2_companies": [
+      "swiggy",
+      "zomato",
+      "flipkart",
+      "razorpay",
+      "jpmorgan",
+      "goldman sachs",
+      "morgan stanley",
+      "barclays",
+      "hsbc",
+      "paypal"
+    ],
+    "priority_skills": [
+      "python",
+      "sql",
+      "aws",
+      "docker",
+      "data engineer",
+      "backend"
+    ]
+  },
+  "safety_guardrails": {
+    "profile_scraping_disabled": false,
+    "max_profile_views_daily": 8,
+    "enforce_restriction_circuit_breaker": true
+  }
+}

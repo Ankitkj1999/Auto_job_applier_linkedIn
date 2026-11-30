@@ -39,6 +39,9 @@ class FakeElement:
         self.cleared = True
         self.value = ""
 
+    def click(self):
+        pass
+
     def send_keys(self, keys):
         self.value += str(keys)
 
@@ -178,3 +181,69 @@ def test_easy_apply_detection_is_an_ordered_fallback_list(bot):
 # ------------------------------- M: the no-submit flag -----------------------------
 def test_stop_before_submit_setting_is_always_defined(bot):
     assert isinstance(bot.stop_before_submit, bool)
+
+
+# -------------------------- Title bad words filtering ------------------------------
+def test_title_bad_words_skips_irrelevant_jobs(bot, monkeypatch):
+    monkeypatch.setattr(bot, "title_bad_words", ["Full Stack", "Frontend", "Android"])
+    monkeypatch.setattr(bot, "print_lg", lambda *a, **k: None)
+    monkeypatch.setattr(bot, "scroll_to_view", lambda *a, **k: None)
+    monkeypatch.setattr(bot, "buffer", lambda *a, **k: None)
+
+    fake_link = FakeElement(text="Full Stack Developer")
+    fake_link.get_dom_attribute = lambda name: "Full Stack Developer" if name == "aria-label" else None
+    fake_job = FakeElement(children={
+        ".//div[contains(@class,'artdeco-entity-lockup__title')]//a": fake_link,
+        ".//div[contains(@class,'artdeco-entity-lockup__subtitle')]": FakeElement(text="Acme Corp"),
+    })
+    fake_job.get_dom_attribute = lambda name: "12345" if name == "data-occludable-job-id" else None
+
+    job_id, title, company, work_location, work_style, skip = bot.get_job_main_details(fake_job, set(), set())
+    assert skip is True
+    assert title == "Full Stack Developer"
+
+    # Data Engineer title should not be skipped
+    fake_link_ok = FakeElement(text="AWS Data Engineer")
+    fake_link_ok.get_dom_attribute = lambda name: "AWS Data Engineer" if name == "aria-label" else None
+    fake_job_ok = FakeElement(children={
+        ".//div[contains(@class,'artdeco-entity-lockup__title')]//a": fake_link_ok,
+        ".//div[contains(@class,'artdeco-entity-lockup__subtitle')]": FakeElement(text="Acme Corp"),
+    })
+    fake_job_ok.get_dom_attribute = lambda name: "12346" if name == "data-occludable-job-id" else None
+
+    job_id_ok, title_ok, company_ok, _, _, skip_ok = bot.get_job_main_details(fake_job_ok, set(), set())
+    assert skip_ok is False
+    assert title_ok == "AWS Data Engineer"
+
+
+# -------------------------- LPA and hands-on questions -----------------------------
+def test_answer_questions_lpa_and_hands_on(bot, monkeypatch):
+    monkeypatch.setattr(bot, "current_ctc_lakhs", "13")
+    monkeypatch.setattr(bot, "desired_salary_lakhs", "18")
+    monkeypatch.setattr(bot, "human_type", lambda elem, val: setattr(elem, "value", str(val)))
+
+    # Test LPA question answering
+    ctc_input = FakeElement(value="")
+    ctc_question = FakeElement(children={
+        ".//label[@for]": FakeElement(text="Please share current ctc in inr lpa"),
+        ".//input[@type='text']": ctc_input
+    })
+
+    modal = FakeElement(children={
+        ".//div[@data-test-form-element]": [ctc_question]
+    })
+    questions_list = set()
+    bot.answer_questions(modal, questions_list, "Gurugram")
+    assert ctc_input.value == "13"
+
+    # Test "Have you worked hands-on..."
+    hands_on_input = FakeElement(value="")
+    hands_on_question = FakeElement(children={
+        ".//label[@for]": FakeElement(text="Have you worked hands-on with IAM, EC2, S3, Lambda, SNS and SQS?"),
+        ".//input[@type='text']": hands_on_input
+    })
+    modal2 = FakeElement(children={
+        ".//div[@data-test-form-element]": [hands_on_question]
+    })
+    bot.answer_questions(modal2, set(), "Gurugram")
+    assert hands_on_input.value == "Yes"

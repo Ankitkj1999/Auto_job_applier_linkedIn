@@ -121,6 +121,18 @@ recent_employer = "Not Applicable" # "", "Lala Company", "Google", "Snowflake", 
 confidence_level = "8"             # Any number between "1" to "10" including 1 and 10, put it in quotes ""
 ##
 
+# Specific experience for individual skills/technologies (in years)
+skills_experience = {}
+
+# If True, numeric skill experience questions not listed in skills_experience will be answered as "0"
+answer_unmatched_skills_zero = False
+
+# College / University and Degree defaults
+college_name = "Your University Name"
+degree_name = "B.Tech in Computer Science and Engineering"
+graduation_year = "2022"
+
+
 
 
 # >>>>>>>>>>> RELATED SETTINGS <<<<<<<<<<<

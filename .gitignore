@@ -1,24 +1,63 @@
-__pycache__
-.pytest_cache
-.vscode
-.idea
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
 
-all excels
-all resumes
-logs
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
 
-old
+.venv/
+venv/
+env/
+ENV/
 
-# NOTE: config/*.py are TRACKED on purpose - they are the shipped defaults and
-# the documentation of every option. Listing them here did nothing (gitignore
-# never applies to an already-tracked file) while implying your edits were safe.
-# Your own settings belong in user_config.json (ignored below); the control
-# panel writes it, config/_overrides.py applies it over these defaults, and the
-# in-app updater copies your live values into it before it pulls.
-.venv
-apikeys.py
-
-# Local control-panel runtime files — contain your credentials/answers, never commit
+# Personal Configuration & Secrets — copy config.example.json -> config.json
+config.json
 user_config.json
+apikeys.py
+linkedin_screening_qa_bank.json
+
+# Resumes & Personal Documents
+*.pdf
+*.docx
+*.doc
+resumes/
+all excels/
+all resumes/
+old/
+
+# Runtime Logs, Locks & State
+*.log
+logs/
+.bot.lock
 .bot_run.log
 .bot_run.pid
+.pause
+*.duckdb
+*.duckdb.wal
+insights.html
+skill_demand_report.md
+linkedin_form_inspection.json
+
+# User-specific CSV History & Leads
+*.csv
+
+# Local Browser Profile & Debug Artifacts
+.auto-job-apply-profile/
+.chrome-profile/
+# Local Debug & Ad-hoc Scripts
+dump_live_dom.py
+inspect_live_flow.py
+verify_live_elements.py
+test_screening_logic.py
+debug_screens/
+debug_search_flow/
+debug_submit_investigation/
+*.png
+*.jpg
+*.jpeg

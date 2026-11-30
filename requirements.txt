@@ -18,3 +18,6 @@ langgraph==1.2.10                # graph orchestration for the question-answer p
 # Local applied-jobs history web UI (app.py)
 flask
 flask-cors
+
+# Embedded Analytics & DuckDB Query Engine
+duckdb>=1.0.0

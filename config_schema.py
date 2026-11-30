@@ -223,6 +223,8 @@ SCHEMA = [
                "Only apply to jobs with fewer than 10 applicants so far.", advanced=True),
             _f("Search", "search", "in_your_network", "In your network only", "bool",
                "Only apply to jobs at companies where you have a connection.", advanced=True),
+            _f("Search", "search", "search_locations", "Prioritized search locations", "list",
+               "Prioritized list of locations to search in order, comma-separated. Example: Gurugram, Noida, Delhi. Overrides single search location if provided.", advanced=True),
             _f("Search", "search", "fair_chance_employer", "Fair-chance employers only", "bool",
                "Only apply to employers who identify as fair-chance employers.", advanced=True),
         ],
@@ -230,6 +232,8 @@ SCHEMA = [
     {
         "section": "Filters",
         "fields": [
+            _f("Filters", "search", "title_bad_words", "Skip jobs with these words in title", "list",
+               "Skip a job if any of these words or phrases appear in the job title, comma-separated. Example: Full Stack, Frontend, Android, iOS."),
             _f("Filters", "search", "about_company_bad_words", "Skip companies with these words", "list",
                "Skip a company if any of these words appear in its 'About company' section, comma-separated. Example: Staffing, Recruiting."),
             _f("Filters", "search", "about_company_good_words", "Keep companies with these words", "list",
