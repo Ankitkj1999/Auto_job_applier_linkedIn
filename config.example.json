@@ -82,7 +82,7 @@
     "max_experience": 5,
     "max_experience_stretch": 1.5,
     "max_applications_per_run": 30,
-    "auto_connect_job_hirer": true,
+    "auto_connect_job_hirer": false,
     "max_hirer_connects_per_run": 5,
     "max_pages_per_keyword": 3,
     "pan_india_pages_per_keyword": 5,

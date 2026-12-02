@@ -86,10 +86,11 @@ def extract_and_record_job_hirer(driver: WebDriver, company: str = "", job_title
         if not hr_links:
             return None
 
-        hr_link = hr_links[0].get_attribute("href") or ""
-        slug = extract_clean_slug(hr_link)
+        raw_hr_link = hr_links[0].get_attribute("href") or ""
+        slug = extract_clean_slug(raw_hr_link)
         if not slug or slug in {"me", "unavailable"} or slug.startswith("unavailable"):
             return None
+        hr_link = f"https://www.linkedin.com/in/{slug}/"
 
         # Extract name
         hr_name = ""
@@ -135,7 +136,15 @@ def extract_and_record_job_hirer(driver: WebDriver, company: str = "", job_title
             context_url=job_url,
             details=f"Job: {job_title} @ {company}"
         )
-        logger.info(f"  ★ [CRM HIRER SAVED] {hr_name} ({hr_headline or 'Hiring Team'}) @ {company} -> DuckDB")
+        record_job_hirer_csv(
+            name=hr_name,
+            headline=hr_headline,
+            company=company,
+            job_title=job_title,
+            recruiter_url=hr_link,
+            job_url=job_url,
+        )
+        logger.info(f"  ★ [CRM HIRER SAVED] {hr_name} ({hr_headline or 'Hiring Team'}) @ {company} | {hr_link} -> DuckDB")
         return {"slug": slug, "name": hr_name, "headline": hr_headline, "url": hr_link}
     except Exception as e:
         logger.debug(f"Job hirer extraction error: {e}")
@@ -144,6 +153,37 @@ def extract_and_record_job_hirer(driver: WebDriver, company: str = "", job_title
 
 APPLIED_JOBS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "applied_jobs.csv")
 FAILED_JOBS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "failed_jobs.csv")
+JOB_HIRERS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "job_hirers.csv")
+
+
+def record_job_hirer_csv(
+    name: str,
+    headline: str,
+    company: str,
+    job_title: str,
+    recruiter_url: str,
+    job_url: str,
+) -> None:
+    """Persists extracted recruiter URLs from job cards to job_hirers.csv without visiting their profiles."""
+    if not recruiter_url:
+        return
+    file_exists = os.path.isfile(JOB_HIRERS_CSV)
+    try:
+        with open(JOB_HIRERS_CSV, "a", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f)
+            if not file_exists:
+                writer.writerow(["Date", "Name", "Headline", "Company", "Job Title", "Recruiter URL", "Job URL"])
+            writer.writerow([
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                name,
+                headline,
+                company,
+                job_title,
+                recruiter_url,
+                job_url,
+            ])
+    except Exception as e:
+        logger.debug(f"Failed to record job hirer CSV: {e}")
 
 
 def load_failed_job_ids(cooldown_days: int = 7) -> set:
@@ -411,7 +451,9 @@ def search_and_apply_stage(
     easy_apply_only = search_cfg.get("easy_apply_only", True)
     sort_by_date = search_cfg.get("sort_by_date", True)
 
-    auto_connect_hirers = search_cfg.get("auto_connect_job_hirer", False)
+    guardrails = config.get("safety_guardrails", {})
+    profile_visits_disabled = bool(guardrails.get("profile_scraping_disabled", False))
+    auto_connect_hirers = bool(search_cfg.get("auto_connect_job_hirer", False)) and not profile_visits_disabled
     max_hirer_connects = search_cfg.get("max_hirer_connects_per_run", 0)
     total_hirer_connects = 0
 
@@ -706,12 +748,12 @@ def search_and_apply_stage(
                             record_applied_job(job_id, title, company, job_loc, job_url, status="Applied (LinkedIn)")
                             logger.info(f"  ★ SUCCESS ({total_applied}/{max_apps}): Applied to {title} | {company}")
 
-                            # Auto-connect with job poster / recruiter right after applying
-                            if auto_connect_hirers and hirer_info and total_hirer_connects < max_hirer_connects:
-                                h_url = hirer_info.get("url")
-                                h_name = hirer_info.get("name") or "Hiring Team"
-                                h_headline = hirer_info.get("headline") or ""
-                                if h_url:
+                            # Extract-only by default: avoid visiting recruiter profile URLs during job applications
+                            if hirer_info and hirer_info.get("url"):
+                                if auto_connect_hirers and total_hirer_connects < max_hirer_connects:
+                                    h_url = hirer_info.get("url")
+                                    h_name = hirer_info.get("name") or "Hiring Team"
+                                    h_headline = hirer_info.get("headline") or ""
                                     try:
                                         from invitation_manager import connect_via_isolated_tab
                                         logger.info(f"  🤝 Attempting auto-connection with job poster: {h_name} ({company})")
@@ -730,6 +772,8 @@ def search_and_apply_stage(
                                             auto_connect_hirers = False
                                     except Exception as ce:
                                         logger.debug(f"Could not complete hirer auto-connect: {ce}")
+                                else:
+                                    logger.info(f"  ✓ Recruiter URL extracted without profile visit: {hirer_info.get('url')}")
 
                             time.sleep(random.uniform(pause_min, pause_max))
                     else:

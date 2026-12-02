@@ -319,3 +319,154 @@ def test_main_load_config_helpful_error_when_missing(tmp_path, monkeypatch):
         msg = str(exc)
         assert "start.sh" in msg
         assert "config.example.json" in msg
+
+
+def test_config_example_disables_hirer_profile_visits_by_default():
+    example_path = os.path.join(BASE_DIR, "config.example.json")
+    with open(example_path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+    assert cfg["search"]["auto_connect_job_hirer"] is False
+
+
+def test_extract_job_hirer_saves_clean_url_without_visiting_profile(tmp_path, monkeypatch):
+    import crm_db
+
+    hirers_csv = tmp_path / "job_hirers.csv"
+    db_file = tmp_path / "test_crm.duckdb"
+    monkeypatch.setattr(job_applier, "JOB_HIRERS_CSV", str(hirers_csv))
+    con = crm_db.get_db_connection(str(db_file))
+
+    hr_link = MagicMock()
+    hr_link.get_attribute.side_effect = lambda a: (
+        "https://www.linkedin.com/in/jane-recruiter-123/?miniProfileUrn=urn%3Ali%3Afs_miniProfile%3AABC"
+        if a == "href"
+        else ""
+    )
+    hr_link.text = "Jane Recruiter"
+    hr_link.find_elements.return_value = []
+
+    desc_elem = MagicMock()
+    desc_elem.text = "Technical Recruiter @ ExampleCo"
+
+    container = MagicMock()
+    container.is_displayed.return_value = True
+    container.find_elements.side_effect = lambda by, val: (
+        [hr_link] if "/in/" in val else [desc_elem]
+    )
+
+    driver = MagicMock()
+    driver.find_elements.return_value = [container]
+
+    info = job_applier.extract_and_record_job_hirer(
+        driver,
+        company="ExampleCo",
+        job_title="Software Engineer",
+        job_url="https://www.linkedin.com/jobs/view/999999/",
+        con=con,
+    )
+    assert info is not None
+    assert info["slug"] == "jane-recruiter-123"
+    assert info["url"] == "https://www.linkedin.com/in/jane-recruiter-123/"
+
+    # Driver never navigated to the recruiter's profile or opened a tab
+    assert not driver.get.called
+    assert not driver.execute_script.called
+
+    # Saved to both DuckDB CRM and job_hirers.csv
+    row = con.execute("SELECT profile_url, relationship_status FROM people WHERE slug = 'jane-recruiter-123'").fetchone()
+    assert row == ("https://www.linkedin.com/in/jane-recruiter-123/", "JOB_HIRER")
+    con.close()
+
+    csv_text = hirers_csv.read_text(encoding="utf-8")
+    assert "https://www.linkedin.com/in/jane-recruiter-123/" in csv_text
+    assert "ExampleCo" in csv_text
+
+
+def test_search_and_apply_never_visits_recruiter_profile_by_default(tmp_path, monkeypatch):
+    import invitation_manager
+
+    monkeypatch.setattr(job_applier, "APPLIED_JOBS_CSV", str(tmp_path / "applied.csv"))
+    monkeypatch.setattr(job_applier, "FAILED_JOBS_CSV", str(tmp_path / "failed.csv"))
+    monkeypatch.setattr(job_applier, "JOB_HIRERS_CSV", str(tmp_path / "hirers.csv"))
+    monkeypatch.setattr(job_applier, "safe_get", lambda *a, **kw: None)
+    monkeypatch.setattr(job_applier.time, "sleep", lambda *_: None)
+    monkeypatch.setattr(
+        job_applier,
+        "extract_card_metadata",
+        lambda driver: [{
+            "title": "Software Engineer",
+            "company": "ExampleCo",
+            "location": "Austin, TX",
+            "job_id": "123456",
+            "job_url": "https://www.linkedin.com/jobs/view/123456/",
+            "has_easy_apply": True,
+        }],
+    )
+    monkeypatch.setattr(job_applier, "extract_job_description_text", lambda driver: "2+ years experience")
+    monkeypatch.setattr(
+        job_applier,
+        "extract_and_record_job_hirer",
+        lambda driver, **kw: {
+            "slug": "recruiter-one",
+            "name": "Recruiter One",
+            "headline": "Technical Recruiter",
+            "url": "https://www.linkedin.com/in/recruiter-one/",
+        },
+    )
+    easy_btn = MagicMock()
+    easy_btn.text = "Easy Apply"
+    monkeypatch.setattr(job_applier, "find_easy_apply_button", lambda driver: easy_btn)
+    monkeypatch.setattr(job_applier, "solve_easy_apply_modal", lambda driver, cfg: True)
+
+    connect_spy = MagicMock()
+    monkeypatch.setattr(invitation_manager, "connect_via_isolated_tab", connect_spy)
+
+    driver = MagicMock()
+    cfg_default = {
+        "personals": {"total_experience_years": 3},
+        "search": {
+            "search_terms": ["Software Engineer"],
+            "title_mandatory_words": ["software engineer"],
+            "title_bad_words": [],
+            "auto_connect_job_hirer": False,
+        },
+        "settings": {"dry_run": False, "pause_between_applications_min_sec": 0, "pause_between_applications_max_sec": 0},
+    }
+    applied = job_applier.search_and_apply_stage(
+        driver=driver,
+        config=cfg_default,
+        stage_name="Stage 1: Primary Target Locations",
+        stage_locations=["Austin, TX"],
+        applied_set=set(),
+        total_applied=0,
+        max_apps=1,
+        stage_max_pages=1,
+    )
+    assert applied == 1
+    assert not connect_spy.called
+
+    # Even if auto_connect_job_hirer=True, safety_guardrails.profile_scraping_disabled=True blocks profile visits
+    cfg_guardrail = {
+        "personals": {"total_experience_years": 3},
+        "search": {
+            "search_terms": ["Software Engineer"],
+            "title_mandatory_words": ["software engineer"],
+            "title_bad_words": [],
+            "auto_connect_job_hirer": True,
+            "max_hirer_connects_per_run": 5,
+        },
+        "safety_guardrails": {"profile_scraping_disabled": True},
+        "settings": {"dry_run": False, "pause_between_applications_min_sec": 0, "pause_between_applications_max_sec": 0},
+    }
+    applied2 = job_applier.search_and_apply_stage(
+        driver=driver,
+        config=cfg_guardrail,
+        stage_name="Stage 1: Primary Target Locations",
+        stage_locations=["Austin, TX"],
+        applied_set=set(),
+        total_applied=0,
+        max_apps=1,
+        stage_max_pages=1,
+    )
+    assert applied2 == 1
+    assert not connect_spy.called
